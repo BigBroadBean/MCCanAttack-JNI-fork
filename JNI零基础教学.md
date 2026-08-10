@@ -1,6 +1,6 @@
 # Minecraft 1.8.9 · JNI 注入工具 —— 零基础教学文档
 
-> 配套项目：`MCCanAttack-JNI/`（桌面文件夹）
+> 配套项目：`Phantom/`（桌面文件夹）
 > 本文从"完全不懂 JNI"开始，一步一步带你搞懂：Java 程序怎么跑、JNI 是什么、
 > DLL 注入是什么、以及我们的工具每一行代码在干什么。
 > 学完你可以自己改代码，做出"读取玩家坐标""读取目标血量"等新功能。
@@ -13,8 +13,8 @@
 - [第 1 章　五个必须搞懂的大概念](#第-1-章五个必须搞懂的大概念)
 - [第 2 章　目标拆解：怎么知道"能不能攻击"](#第-2-章目标拆解怎么知道能不能攻击)
 - [第 3 章　JNI 速成（最重要的一章）](#第-3-章jni-速成最重要的一章)
-- [第 4 章　逐行读代码：MCCanAttackJni.dll](#第-4-章逐行读代码mccanattackjnidll)
-- [第 5 章　逐行读代码：injector.exe](#第-5-章逐行读代码injectorexe)
+- [第 4 章　逐行读代码：Phantom.dll](#第-4-章逐行读代码phantomdll)
+- [第 5 章　逐行读代码：PhantomInjector.exe](#第-5-章逐行读代码phantominjectorexe)
 - [第 6 章　动手实验与改造练习](#第-6-章动手实验与改造练习)
 - [第 7 章　常见坑与 FAQ](#第-7-章常见坑与-faq)
 - [附录 A　JNI 函数速查表](#附录-ajni-函数速查表)
@@ -127,7 +127,7 @@ DLL（Dynamic Link Library）是 Windows 的动态链接库：
 
 - 里面是一堆编译好的函数，供程序调用。
 - 它**不是独立程序**，必须被某个进程"加载"进自己的内存里才能执行。
-- 我们的 `MCCanAttackJni.dll` 就是一个 DLL：加载进游戏进程后，
+- 我们的 `Phantom.dll` 就是一个 DLL：加载进游戏进程后，
   里面的代码就在游戏进程里运行了。
 
 ### 1.5 什么是 DLL 注入
@@ -135,7 +135,7 @@ DLL（Dynamic Link Library）是 Windows 的动态链接库：
 正常情况下，游戏进程只会加载它自己需要的 DLL。
 **注入**就是：我们强行让游戏进程加载我们的 DLL，从而在游戏进程内部执行我们的代码。
 
-经典注入手法（injector.exe 用的就是它），一共四步：
+经典注入手法（PhantomInjector.exe 用的就是它），一共四步：
 
 ```
 1. VirtualAllocEx      在游戏进程的内存里"租一块地"（存放 DLL 路径字符串）
@@ -460,7 +460,7 @@ CreateThread 启动工作线程
 
 ---
 
-## 第 4 章　逐行读代码：MCCanAttackJni.dll
+## 第 4 章　逐行读代码：Phantom.dll
 
 > 建议打开 `src/MCCanAttackJni.cpp` 对照着读。下面按文件顺序讲。
 
@@ -705,7 +705,7 @@ __declspec(dllexport) BOOL WINAPI GetCanAttackStatus(CanAttackStatus* out) {
 
 ---
 
-## 第 5 章　逐行读代码：injector.exe
+## 第 5 章　逐行读代码：PhantomInjector.exe
 
 > 对照 `src/injector.cpp` 阅读。它干三件事：找进程 → 注入 → 监视。
 
@@ -725,7 +725,7 @@ static BOOL CALLBACK EnumWinProc(HWND hwnd, LPARAM lp) {
 }
 ```
 
-也可以手动指定：`injector.exe -pid 12345`。
+也可以手动指定：`PhantomInjector.exe -pid 12345`。
 
 ### 5.2 注入（第 1.5 节四步走的代码版）
 
@@ -757,7 +757,7 @@ static bool InjectDll(DWORD pid, const char* dllPath)
 ### 5.3 监视：打开同一块共享内存
 
 ```cpp
-// 共享内存名 = "Local\MCCanAttackStatus_" + 游戏 PID（和 DLL 里的规则一致）
+// 共享内存名 = "Local\PhantomStatus_" + 游戏 PID（和 DLL 里的规则一致）
 snprintf(mapName, sizeof(mapName), kMapFmt, pid);
 HANDLE map = OpenFileMappingA(FILE_MAP_READ, FALSE, mapName);
 
@@ -779,9 +779,9 @@ while (true) {
 
 ```
 ┌──────────────┐   注入    ┌──────────────────────────────┐
-│  injector.exe │ ────────▶ │  java.exe (Minecraft 1.8.9)   │
+│  PhantomInjector.exe │ ────────▶ │  java.exe (Minecraft 1.8.9)   │
 │              │           │   ┌────────────────────────┐  │
-│ 1. 找窗口     │           │   │ MCCanAttackJni.dll     │  │
+│ 1. 找窗口     │           │   │ Phantom.dll     │  │
 │ 2. 注入 DLL   │           │   │  DllMain               │  │
 │ 3. 读共享内存  │           │   │   └─ JniWorker 线程     │  │
 │ 4. 打印状态   │           │   │      ├─ JNI 拿 JavaVM   │  │
@@ -792,7 +792,7 @@ while (true) {
        │                   └───────────────┼──────────────┘
        │                                   │ 共享内存
        └────────────── 读取 ◀──────────────┘
-              Local\MCCanAttackStatus_<pid>
+              Local\PhantomStatus_<pid>
 ```
 
 ---
@@ -804,9 +804,9 @@ while (true) {
 双击运行 `build.bat`（需要 MinGW-w64 g++，路径在脚本开头可改）：
 
 ```
-=== build MCCanAttackJni.dll ===
-=== build injector.exe ===
-[OK] done: MCCanAttackJni.dll + injector.exe
+=== build Phantom.dll ===
+=== build PhantomInjector.exe ===
+[OK] done: Phantom.dll + PhantomInjector.exe
 ```
 
 ### 6.2 端到端测试（不用开游戏！）
@@ -825,7 +825,7 @@ javac -encoding UTF-8 -d out src\net\minecraft\entity\Entity.java ... src\TestMC
 java -cp out TestMC
 
 :: 3. 另开一个终端，注入并监视
-injector.exe -once
+PhantomInjector.exe -once
 ```
 
 预期输出（-once 会等到 JNI 就绪再打印一次）：
@@ -907,7 +907,7 @@ extern "C" __declspec(dllexport) double WINAPI GetPlayerX(void) {
 
 ```python
 import ctypes
-dll = ctypes.WinDLL(r"C:\Users\11407\Desktop\MCCanAttack-JNI\MCCanAttackJni.dll")
+dll = ctypes.WinDLL(r"C:\Users\11407\Desktop\Phantom\Phantom.dll")
 print("canAttack =", dll.CanAttackNow())
 ```
 

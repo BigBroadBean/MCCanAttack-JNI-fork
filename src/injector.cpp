@@ -1,15 +1,15 @@
 //============================================================================
-//  injector.exe
-//  把 MCCanAttackJni.dll 注入到 Minecraft 1.8.9 (java/javaw) 进程。
+//  PhantomInjector.exe (幻影工作室 Phantom Studio)
+//  把 Phantom.dll 注入到 Minecraft 1.8.9 (java/javaw) 进程。
 //  DLL 注入后会自行向本机 35785 端口 UDP 上报 0/1 (1=可以攻击), 无需监视。
 //
 //  用法:
-//    injector.exe                      自动查找 Minecraft 窗口并注入
-//    injector.exe -pid <PID>           注入到指定 PID
-//    injector.exe -title <子串>        按窗口标题子串查找 (默认 "Minecraft")
-//    injector.exe -dll <路径>          指定 DLL 文件
+//    PhantomInjector.exe                      自动查找 Minecraft 窗口并注入
+//    PhantomInjector.exe -pid <PID>           注入到指定 PID
+//    PhantomInjector.exe -title <子串>        按窗口标题子串查找 (默认 "Minecraft")
+//    PhantomInjector.exe -dll <路径>          指定 DLL 文件
 //
-//  注意: injector.exe 与 DLL 位数必须和游戏 Java 一致 (默认 64 位)。
+//  注意: PhantomInjector.exe 与 DLL 位数必须和游戏 Java 一致 (默认 64 位)。
 //============================================================================
 
 #define WIN32_LEAN_AND_MEAN
@@ -18,7 +18,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static const char* kDllName   = "MCCanAttackJni.dll";
+static const char* kDllName   = "Phantom.dll";
 
 static const char* g_titleSub = "Minecraft";
 static char        g_dllPath[MAX_PATH] = ""; // 非空时使用指定 DLL 路径
@@ -155,7 +155,7 @@ int main(int argc, char** argv)
             snprintf(g_dllPath, sizeof(g_dllPath), "%s", argv[++i]);
         }
         else {
-            printf("用法: injector.exe [-pid <PID>] [-title <窗口标题子串>] [-dll <DLL路径>]\n");
+            printf("用法: PhantomInjector.exe [-pid <PID>] [-title <窗口标题子串>] [-dll <DLL路径>]\n");
             return 1;
         }
     }
@@ -166,7 +166,7 @@ int main(int argc, char** argv)
         pid = FindMinecraftPid();
         if (pid == 0) {
             printf("[!] 未找到 Minecraft 进程。\n");
-            printf("    请先启动游戏, 或手动指定: injector.exe -pid <PID>\n");
+            printf("    请先启动游戏, 或手动指定: PhantomInjector.exe -pid <PID>\n");
             printf("    可用命令查看: tasklist | findstr /i \"java\"\n");
             return 1;
         }
@@ -177,7 +177,7 @@ int main(int argc, char** argv)
         }
     }
 
-    // 计算 DLL 路径 (与 injector.exe 同目录; 或 -dll 指定)
+    // 计算 DLL 路径 (与 PhantomInjector.exe 同目录; 或 -dll 指定)
     char dllPath[MAX_PATH];
     if (g_dllPath[0]) {
         snprintf(dllPath, sizeof(dllPath), "%s", g_dllPath);
@@ -194,7 +194,7 @@ int main(int argc, char** argv)
     }
 
     if (GetFileAttributesA(dllPath) == INVALID_FILE_ATTRIBUTES) {
-        printf("[!] 找不到 %s (应与 injector.exe 在同一目录)\n", dllPath);
+        printf("[!] 找不到 %s (应与 PhantomInjector.exe 在同一目录)\n", dllPath);
         return 1;
     }
 

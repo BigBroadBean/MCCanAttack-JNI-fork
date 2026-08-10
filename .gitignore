@@ -16,6 +16,7 @@ verify/mini.log
 # 注意: 内含 Mojang 官方映射文件 (禁止再分发) 与大量调试临时文件
 verify/*
 !verify/README.md
+!verify/esp_reader.cpp
 
 # ===== 假客户端编译输出 =====
 test/out/
@@ -24,3 +25,6 @@ test/*/out/
 # ===== 系统文件 =====
 Thumbs.db
 Desktop.ini
+
+# ===== 工具目录 =====
+.zcode/

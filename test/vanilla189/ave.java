@@ -4,6 +4,8 @@ public class ave {
     public static ave A() {
         return S;
     }
-    public bew h;
-    public auh s;
+    public bew h;       // thePlayer
+    public auh s;       // objectMouseOver
+    public bdb f;       // theWorld (混淆名 ave/f, joined.srg 核实)
+    public avh t;       // gameSettings (混淆名 ave/t)
 }
